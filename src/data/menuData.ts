@@ -14,6 +14,7 @@ export const menuItems: MenuItem[] = [
     isSpecial: true,
     isBestSeller: true,
     available: true,
+    nutritionalInfo: { calories: 420, protein: 32, carbs: 15, fat: 24 },
   },
   {
     id: '2',
@@ -27,6 +28,7 @@ export const menuItems: MenuItem[] = [
     spiceLevel: 3,
     isBestSeller: true,
     available: true,
+    nutritionalInfo: { calories: 580, protein: 42, carbs: 12, fat: 38 },
   },
   {
     id: '3',
@@ -40,6 +42,7 @@ export const menuItems: MenuItem[] = [
     spiceLevel: 1,
     isBestSeller: true,
     available: true,
+    nutritionalInfo: { calories: 280, protein: 8, carbs: 32, fat: 14 },
   },
   {
     id: '4',
@@ -53,6 +56,7 @@ export const menuItems: MenuItem[] = [
     spiceLevel: 1,
     isSpecial: true,
     available: true,
+    nutritionalInfo: { calories: 340, protein: 14, carbs: 48, fat: 12 },
   },
   {
     id: '5',
@@ -65,6 +69,7 @@ export const menuItems: MenuItem[] = [
     tag: 'non-veg',
     spiceLevel: 2,
     available: true,
+    nutritionalInfo: { calories: 320, protein: 28, carbs: 25, fat: 12 },
   },
   {
     id: '6',
@@ -78,6 +83,7 @@ export const menuItems: MenuItem[] = [
     spiceLevel: 2,
     isBestSeller: true,
     available: true,
+    nutritionalInfo: { calories: 380, protein: 30, carbs: 14, fat: 22 },
   },
   {
     id: '7',
@@ -90,6 +96,7 @@ export const menuItems: MenuItem[] = [
     tag: 'non-veg',
     spiceLevel: 3,
     available: true,
+    nutritionalInfo: { calories: 420, protein: 36, carbs: 10, fat: 26 },
   },
   {
     id: '8',
@@ -102,6 +109,7 @@ export const menuItems: MenuItem[] = [
     tag: 'veg',
     spiceLevel: 1,
     available: true,
+    nutritionalInfo: { calories: 220, protein: 6, carbs: 30, fat: 8 },
   },
   {
     id: '9',
@@ -115,6 +123,7 @@ export const menuItems: MenuItem[] = [
     spiceLevel: 2,
     isSpecial: true,
     available: true,
+    nutritionalInfo: { calories: 260, protein: 5, carbs: 34, fat: 11 },
   },
   {
     id: '10',
@@ -128,6 +137,7 @@ export const menuItems: MenuItem[] = [
     spiceLevel: 1,
     isBestSeller: true,
     available: true,
+    nutritionalInfo: { calories: 220, protein: 4, carbs: 28, fat: 10 },
   },
   {
     id: '11',
@@ -141,6 +151,7 @@ export const menuItems: MenuItem[] = [
     spiceLevel: 1,
     isBestSeller: true,
     available: true,
+    nutritionalInfo: { calories: 180, protein: 6, carbs: 28, fat: 6 },
   },
   {
     id: '12',
@@ -153,6 +164,7 @@ export const menuItems: MenuItem[] = [
     tag: 'veg',
     spiceLevel: 1,
     available: true,
+    nutritionalInfo: { calories: 160, protein: 3, carbs: 32, fat: 1 },
   },
   {
     id: '13',
@@ -165,6 +177,7 @@ export const menuItems: MenuItem[] = [
     tag: 'veg',
     spiceLevel: 1,
     available: true,
+    nutritionalInfo: { calories: 80, protein: 0, carbs: 20, fat: 0 },
   },
   {
     id: '14',
@@ -177,6 +190,7 @@ export const menuItems: MenuItem[] = [
     tag: 'veg',
     spiceLevel: 2,
     available: true,
+    nutritionalInfo: { calories: 180, protein: 3, carbs: 18, fat: 10 },
   },
 ];
 
@@ -189,3 +203,39 @@ export const categories = [
   { id: 'sweets', label: 'Sweets', bengali: 'মিষ্টি' },
   { id: 'beverages', label: 'Beverages', bengali: 'পানীয়' },
 ] as const;
+
+/**
+ * Returns today's date-based special (deterministic based on day-of-year).
+ * This allows the "Daily Special" badge to show a different featured item each day.
+ */
+export const getDailySpecial = (): MenuItem => {
+  const today = new Date();
+  const dayOfYear = Math.floor(
+    (today.getTime() - new Date(today.getFullYear(), 0, 0).getTime()) /
+      (1000 * 60 * 60 * 24)
+  );
+  const specials = menuItems.filter(i => i.isSpecial);
+  return specials[dayOfYear % specials.length];
+};
+
+/**
+ * Returns menu items with optional filtering.
+ */
+export const getFilteredMenu = (category: string): MenuItem[] => {
+  if (category === 'all') return menuItems;
+  return menuItems.filter(i => i.category === category);
+};
+
+/**
+ * Returns bestseller items for homepage display.
+ */
+export const getBestSellers = (): MenuItem[] => {
+  return menuItems.filter(i => i.isBestSeller);
+};
+
+/**
+ * Returns available items only.
+ */
+export const getAvailableItems = (): MenuItem[] => {
+  return menuItems.filter(i => i.available);
+};
