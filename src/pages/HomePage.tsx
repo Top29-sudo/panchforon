@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useCart } from '../context/CartContext';
-import { menuItems } from '../data/menuData';
+import { menuItems, getDailySpecial, getBestSellers } from '../data/menuData';
 import { Page } from '../types';
 
 interface HomePageProps {
@@ -17,9 +17,99 @@ function DietDot({ tag }: { tag: string }) {
   );
 }
 
+/** Daily Special countdown timer component */
+function DailySpecialCountdown() {
+  const [timeLeft, setTimeLeft] = useState<string>('');
+
+  useEffect(() => {
+    const updateCountdown = () => {
+      const now = new Date();
+      // Calculate time until next 3pm (end of lunch service) or next 9pm (end of service)
+      const endOfDay = new Date(now);
+      endOfDay.setHours(21, 0, 0, 0); // 9pm
+      const diff = endOfDay.getTime() - now.getTime();
+
+      if (diff > 0) {
+        const hours = Math.floor(diff / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+        setTimeLeft(`${hours}h ${minutes}m ${seconds}s`);
+      } else {
+        setTimeLeft('Service ended — fresh meals at 7am tomorrow!');
+      }
+    };
+
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const dailySpecial = getDailySpecial();
+
+  return (
+    <div className="bg-mustard-500/10 border border-mustard-500/20 rounded-xl p-6 md:p-8 mb-10">
+      <div className="flex items-center gap-4 mb-4 flex-wrap">
+        <span className="font-sans text-[10px] tracking-[0.4em] uppercase text-mustard-600 font-bold">Daily Special — Order by 9pm</span>
+        <span className="font-mono text-sm font-bold text-charcoal">{timeLeft || '...'}</span>
+      </div>
+      <div className="flex items-center gap-6 flex-wrap">
+        <div className="flex items-center gap-3">
+          <DietDot tag={dailySpecial.tag} />
+          <span className="font-serif text-xl text-charcoal">{dailySpecial.name}</span>
+          <span className="font-sans text-[10px] text-charcoal/40 tracking-widest uppercase">{dailySpecial.bengaliName}</span>
+        </div>
+        <span className="font-serif text-2xl text-terracotta-800">₹{dailySpecial.price}</span>
+        <button
+          onClick={() => {
+            const { addItem } = require('../context/CartContext');
+            addItem(dailySpecial);
+          }}
+          className="font-sans text-[10px] tracking-[0.3em] uppercase text-charcoal border border-charcoal/20 px-4 py-2 hover:bg-charcoal/5 transition-all"
+        >
+          Quick Add
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Featured dish card for homepage highlights */
+function FeaturedDish({ item }: { item: typeof menuItems[0] }) {
+  const { addItem } = useCart();
+  return (
+    <div className="group flex flex-col">
+      <div className="relative overflow-hidden aspect-[4/3] mb-6 bg-charcoal/5 shadow-xl">
+        <img
+          src={item.image}
+          alt={item.name}
+          className="w-full h-full object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-105 transition-all duration-1000"
+        />
+        {item.isBestSeller && (
+          <div className="absolute top-4 left-4 bg-mustard-500 text-charcoal text-[10px] tracking-[0.3em] uppercase px-3 py-1 font-bold">
+            Best Seller
+          </div>
+        )}
+      </div>
+      <h3 className="font-serif text-2xl text-charcoal mb-2">{item.name}</h3>
+      <p className="font-sans text-[10px] text-charcoal/40 tracking-[0.3em] uppercase mb-3">{item.bengaliName}</p>
+      <p className="font-sans text-sm text-charcoal/60 leading-relaxed mb-4 flex-1">{item.description}</p>
+      <div className="flex justify-between items-center">
+        <span className="font-serif text-2xl text-terracotta-800">₹{item.price}</span>
+        <button
+          onClick={() => addItem(item)}
+          className="font-sans text-[10px] tracking-[0.3em] uppercase text-charcoal border border-charcoal/20 px-4 py-2 hover:bg-terracotta-800 hover:text-rice transition-all"
+        >
+          Add to Cart
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function HomePage({ onNavigate }: HomePageProps) {
   const { addItem } = useCart();
   const [offsetY, setOffsetY] = useState(0);
+  const [featuredItems] = useState(() => getBestSellers().slice(0, 3));
 
   useEffect(() => {
     const handleScroll = () => setOffsetY(window.scrollY);
@@ -28,7 +118,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
   }, []);
 
   const specials = menuItems.filter(i => i.isSpecial);
-  
+
   const galleryImages = [
     'https://images.pexels.com/photos/3926133/pexels-photo-3926133.jpeg?auto=compress&cs=tinysrgb&w=800',
     'https://images.pexels.com/photos/7625056/pexels-photo-7625056.jpeg?auto=compress&cs=tinysrgb&w=800',
@@ -38,7 +128,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
 
   return (
     <div className="bg-rice font-sans text-charcoal overflow-x-hidden">
-      
+
       {/* ===== EDITORIAL HERO (STAGGERED) ===== */}
       <section className="relative min-h-screen flex flex-col md:flex-row pt-16 md:pt-0">
         {/* Background Large Type */}
@@ -60,6 +150,12 @@ export default function HomePage({ onNavigate }: HomePageProps) {
             <p className="font-sans text-lg text-charcoal/60 leading-relaxed max-w-sm mb-14 md:ml-12 border-l border-charcoal/10 pl-8">
               We don't just cook meals; we preserve memories. Authentic flavors, cold-pressed oils, and hand-ground spices delivered daily.
             </p>
+
+            {/* Daily Special Countdown */}
+            <div className="md:ml-12 mb-12">
+              <DailySpecialCountdown />
+            </div>
+
             <div className="flex flex-col sm:flex-row gap-8 items-start md:ml-12">
               <button
                 onClick={() => { onNavigate('menu'); window.scrollTo({ top: 0 }); }}
@@ -71,22 +167,48 @@ export default function HomePage({ onNavigate }: HomePageProps) {
             </div>
           </div>
         </div>
-        
+
         <div className="flex-1 relative md:min-h-screen bg-charcoal">
           <div className="absolute inset-0 overflow-hidden">
-            <img 
-              src="https://images.pexels.com/photos/3926133/pexels-photo-3926133.jpeg?auto=compress&cs=tinysrgb&w=1200" 
-              alt="Bengali cuisine" 
+            <img
+              src="https://images.pexels.com/photos/3926133/pexels-photo-3926133.jpeg?auto=compress&cs=tinysrgb&w=1200"
+              alt="Bengali cuisine"
               className="absolute inset-0 w-full h-full object-cover grayscale-[20%]"
               style={{ transform: `translateY(${offsetY * 0.1}px) scale(1.1)` }}
             />
           </div>
           <div className="absolute inset-0 bg-charcoal/20" />
-          
+
           {/* Overlapping Floating Element */}
           <div className="hidden lg:block absolute -left-20 bottom-24 bg-rice p-10 shadow-2xl border border-charcoal/5 max-w-xs z-20">
             <p className="font-serif text-xl italic text-charcoal mb-4">"The shorshe ilish tastes exactly like home."</p>
             <p className="font-sans text-[10px] tracking-widest uppercase text-charcoal/40">— Priya Banerjee, Customer</p>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== BESTSELLERS SHOWCASE ===== */}
+      <section className="py-32 px-6 md:px-16 lg:px-24">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-8">
+            <div>
+              <p className="font-sans text-xs tracking-[0.4em] uppercase text-terracotta-400 font-bold mb-4">Customer Favorites</p>
+              <h2 className="font-serif text-5xl md:text-7xl text-charcoal leading-[0.9] tracking-tighter">
+                Our Best <span className="italic text-charcoal/50">Sellers</span>
+              </h2>
+            </div>
+            <button
+              onClick={() => { onNavigate('menu'); window.scrollTo({ top: 0 }); }}
+              className="font-sans text-xs tracking-[0.3em] uppercase text-charcoal/50 border-b border-charcoal/30 pb-2 hover:border-terracotta-800 hover:text-terracotta-800 transition-all"
+            >
+              See Full Menu — 
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-16 gap-y-24">
+            {featuredItems.map((item, idx) => (
+              <FeaturedDish key={item.id} item={item} />
+            ))}
           </div>
         </div>
       </section>
@@ -101,9 +223,9 @@ export default function HomePage({ onNavigate }: HomePageProps) {
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-20 items-center">
           <div className="md:w-1/2 relative">
              <div className="aspect-[3/4] overflow-hidden bg-charcoal shadow-2xl transform -rotate-2">
-                <img 
-                  src="https://images.pexels.com/photos/4117545/pexels-photo-4117545.jpeg?auto=compress&cs=tinysrgb&w=800" 
-                  alt="Process" 
+                <img
+                  src="https://images.pexels.com/photos/4117545/pexels-photo-4117545.jpeg?auto=compress&cs=tinysrgb&w=800"
+                  alt="Process"
                   className="w-full h-full object-cover opacity-80"
                 />
              </div>
@@ -115,7 +237,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                 </p>
              </div>
           </div>
-          
+
           <div className="md:w-1/2 space-y-12 md:pl-12">
             <h2 className="font-serif text-5xl md:text-7xl leading-[0.9] text-charcoal">
               We reject the industrialization of <span className="italic text-charcoal/50">food.</span>
@@ -159,7 +281,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
               onClick={() => { onNavigate('menu'); window.scrollTo({ top: 0 }); }}
               className="font-sans text-xs tracking-[0.3em] uppercase text-rice border-b border-rice/30 pb-2 hover:border-mustard-500 hover:text-mustard-500 transition-all"
             >
-              Discover Full Menu — 
+              Discover Full Menu —
             </button>
           </div>
 
@@ -188,7 +310,7 @@ export default function HomePage({ onNavigate }: HomePageProps) {
                   <span className="font-serif text-2xl text-mustard-500">₹{item.price}</span>
                 </div>
                 <p className="font-sans text-sm text-rice/40 leading-relaxed mb-8 flex-1">{item.description}</p>
-                
+
                 <button
                   onClick={() => addItem(item)}
                   className="group inline-flex items-center gap-4 font-sans text-[10px] tracking-[0.3em] uppercase text-rice/60 hover:text-rice transition-colors"
