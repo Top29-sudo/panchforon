@@ -4,15 +4,17 @@
 
 @layer base {
   html {
-    font-family: 'Manrope', 'Inter', system-ui, sans-serif;
+    font-family: 'Inter', 'Manrope', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
   }
 
   body {
     background-color: #F7F2E9;
     color: #2E2A27;
     position: relative;
+    line-height: 1.6;
   }
 
   /* Tactile Noise Overlay */
@@ -31,7 +33,8 @@
 
   /* Custom Minimalist Scrollbar */
   ::-webkit-scrollbar {
-    width: 4px;
+    width: 6px;
+    height: 6px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
@@ -39,9 +42,22 @@
   ::-webkit-scrollbar-thumb {
     background: #2E2A27;
     border-radius: 0;
+    transition: background 0.3s ease;
   }
   ::-webkit-scrollbar-thumb:hover {
     background: #7e070a;
+  }
+
+  /* Selection highlight for editorial feel */
+  ::selection {
+    background-color: #d6534b;
+    color: #F7F2E9;
+  }
+
+  /* Smooth transitions for all interactive elements */
+  a, button {
+    transition-duration: 250ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 
@@ -52,5 +68,21 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  /* Focus ring for accessibility */
+  .focus-visible {
+    outline: 2px solid #d6534b;
+    outline-offset: 2px;
+  }
+
+  /* Custom button reset */
+  .btn-reset {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    cursor: pointer;
+    line-height: inherit;
   }
 }
