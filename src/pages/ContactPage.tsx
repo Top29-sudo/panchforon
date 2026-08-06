@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { Phone, MessageCircle, MapPin, Send, Users } from 'lucide-react';
+import { Phone, MessageCircle, MapPin, Send, Users, Mail } from 'lucide-react';
 
 export default function ContactPage() {
-  const [form, setForm] = useState({ name: '', phone: '', message: '' });
+  const [form, setForm] = useState({ name: '', phone: '', email: '', message: '' });
   const [sent, setSent] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSent(true);
-    setForm({ name: '', phone: '', message: '' });
+    setForm({ name: '', phone: '', email: '', message: '' });
   };
 
   return (
@@ -25,7 +25,7 @@ export default function ContactPage() {
             For daily orders, bulk enquiries, or to share a memory of your favorite dish — our kitchen is always open to conversation.
           </p>
         </div>
-        
+
         {/* Decorative Badge */}
         <div className="hidden lg:flex w-48 h-48 border border-rice/10 rounded-full items-center justify-center p-4 relative group">
            <div className="absolute inset-0 border border-mustard-500/20 rounded-full scale-90 group-hover:scale-100 transition-transform duration-1000" />
@@ -44,9 +44,9 @@ export default function ContactPage() {
                 { label: 'Kakali Ganguly', phone: '+91 94331 37260', icon: MessageCircle },
                 { label: 'Other Inquiries', phone: '+91 00000 00000', icon: Phone },
               ].map((item, idx) => (
-                <a 
-                  key={idx} 
-                  href={`tel:${item.phone.replace(/\s/g, '')}`} 
+                <a
+                  key={idx}
+                  href={`tel:${item.phone.replace(/\s/g, '')}`}
                   className="flex items-center gap-6 group"
                 >
                   <div className="w-12 h-12 border border-charcoal/10 flex items-center justify-center group-hover:bg-charcoal group-hover:text-rice transition-all duration-500">
@@ -58,6 +58,17 @@ export default function ContactPage() {
                   </div>
                 </a>
               ))}
+
+              {/* Email Contact */}
+              <a href="mailto:order@panchforon.com" className="flex items-center gap-6 group">
+                <div className="w-12 h-12 border border-charcoal/10 flex items-center justify-center group-hover:bg-charcoal group-hover:text-rice transition-all duration-500">
+                  <Mail size={20} strokeWidth={1} />
+                </div>
+                <div>
+                  <p className="font-sans text-[10px] tracking-widest uppercase text-charcoal/40 font-bold mb-1">Email Us</p>
+                  <p className="font-serif text-xl text-charcoal group-hover:text-terracotta-800 transition-colors">order@panchforon.com</p>
+                </div>
+              </a>
             </div>
           </div>
 
@@ -80,6 +91,20 @@ export default function ContactPage() {
             <div className="absolute -right-12 top-0 rotate-90 origin-top-right translate-y-24">
                <span className="font-sans text-[8px] tracking-[0.5em] uppercase text-charcoal/20 font-bold">HOOGHLY DISTRICT</span>
             </div>
+          </div>
+
+          {/* Google Maps Embed */}
+          <div className="aspect-[4/3] overflow-hidden shadow-2xl border border-charcoal/10">
+            <iframe
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3686.9316265423396!2d88.3492366!3d22.9493239!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f1f9b5bf6a5c5f%3A0x253b02108b998d47!2sKonnagar%2C%20West%20Bengal%20712235!5m2!1s0x39f1f9b5bf6a5c5f%3A0x253b02108b998d47!8m2!3d22.9493239!4d88.3492366"
+              width="100%"
+              height="100%"
+              style={{ border: 0 }}
+              allowFullScreen
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              title="Panchforon Kitchen Location"
+            />
           </div>
         </div>
 
@@ -129,6 +154,16 @@ export default function ContactPage() {
                   </div>
                 </div>
                 <div className="flex flex-col gap-4">
+                  <label className="font-sans text-[10px] tracking-[0.4em] uppercase text-rice/30 font-bold">Email (optional)</label>
+                  <input
+                    type="email"
+                    value={form.email}
+                    onChange={e => setForm(f => ({ ...f, email: e.target.value }))}
+                    placeholder="your@email.com"
+                    className="bg-transparent border-b border-rice/10 py-4 font-serif text-2xl text-rice placeholder-rice/10 focus:outline-none focus:border-mustard-500 transition-colors"
+                  />
+                </div>
+                <div className="flex flex-col gap-4">
                   <label className="font-sans text-[10px] tracking-[0.4em] uppercase text-rice/30 font-bold">The Conversation</label>
                   <textarea
                     required
@@ -148,7 +183,7 @@ export default function ContactPage() {
                 </button>
               </form>
             )}
-            
+
             {/* Bulk Order Overlay */}
             <div className="mt-20 pt-12 border-t border-rice/10 flex flex-col md:flex-row items-center justify-between gap-8">
                <div className="flex items-center gap-6">
@@ -159,8 +194,8 @@ export default function ContactPage() {
                     Corporate Catering & <br />Bulk Orders minimum 10.
                   </p>
                </div>
-               <a 
-                 href="https://wa.me/919830880003" 
+               <a
+                 href="https://wa.me/919830880003"
                  className="px-8 py-4 border border-rice/20 font-sans text-[10px] tracking-[0.3em] uppercase text-rice/60 hover:bg-rice hover:text-charcoal transition-all"
                >
                  WhatsApp Enquire
