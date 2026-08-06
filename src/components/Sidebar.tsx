@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ShoppingBag, Menu, X, Instagram, Facebook, Home, UtensilsCrossed, Image, Info, PhoneCall } from 'lucide-react';
+import { ShoppingBag, Menu, X, Instagram, Facebook, Home, UtensilsCrossed, Image, Info, PhoneCall, ChefHat, Receipt } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { Page } from '../types';
 
@@ -12,8 +12,9 @@ const navLinks: { label: string; page: Page; icon: any }[] = [
   { label: 'Home', page: 'home', icon: Home },
   { label: 'Menu', page: 'menu', icon: UtensilsCrossed },
   { label: 'Gallery', page: 'gallery', icon: Image },
-  { label: 'About', page: 'about', icon: Info },
+  { label: 'About', page: 'about', icon: ChefHat },
   { label: 'Contact', page: 'contact', icon: PhoneCall },
+  { label: 'Checkout', page: 'checkout', icon: Receipt },
 ];
 
 export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
@@ -32,7 +33,8 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
       <aside className="hidden md:flex fixed left-0 top-0 h-screen w-20 bg-rice border-r border-charcoal/10 flex-col items-center py-8 z-[60]">
         <button
           onClick={() => handleNav('home')}
-          className="w-12 h-12 mb-12 overflow-hidden flex items-center justify-center group transition-transform hover:scale-110"
+          className="w-12 h-12 mb-12 overflow-hidden flex items-center justify-center group transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-charcoal focus:ring-offset-2"
+          aria-label="Go to homepage"
         >
           <img src="/logo.svg" alt="Logo" className="w-full h-full object-cover" />
         </button>
@@ -40,7 +42,7 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
         <div className="flex-1 flex flex-col gap-8">
           <button
             onClick={() => setExpanded(true)}
-            className="w-10 h-10 flex items-center justify-center text-charcoal/60 hover:text-charcoal hover:bg-charcoal/5 rounded-full transition-all"
+            className="w-10 h-10 flex items-center justify-center text-charcoal/60 hover:text-charcoal hover:bg-charcoal/5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-charcoal"
             aria-label="Open menu"
           >
             <Menu size={24} strokeWidth={1.5} />
@@ -48,12 +50,12 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
 
           <button
             onClick={openCart}
-            className="relative w-10 h-10 flex items-center justify-center text-charcoal/60 hover:text-charcoal hover:bg-charcoal/5 rounded-full transition-all"
+            className="relative w-10 h-10 flex items-center justify-center text-charcoal/60 hover:text-charcoal hover:bg-charcoal/5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-charcoal"
             aria-label="Open cart"
           >
             <ShoppingBag size={24} strokeWidth={1.5} />
             {count > 0 && (
-              <span className="absolute top-0 right-0 w-4 h-4 bg-terracotta-800 text-rice text-[10px] font-bold flex items-center justify-center rounded-full shadow-sm">
+              <span className="absolute top-0 right-0 w-5 h-5 bg-terracotta-800 text-rice text-[10px] font-bold flex items-center justify-center rounded-full shadow-sm">
                 {count}
               </span>
             )}
@@ -61,10 +63,10 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
         </div>
 
         <div className="flex flex-col gap-4">
-          <a href="#" className="text-charcoal/30 hover:text-charcoal transition-colors">
+          <a href="https://instagram.com/panchforon" target="_blank" rel="noopener noreferrer" className="text-charcoal/30 hover:text-charcoal transition-colors focus:outline-none focus:ring-2 focus:ring-charcoal rounded-full p-2">
             <Instagram size={18} strokeWidth={1.5} />
           </a>
-          <a href="#" className="text-charcoal/30 hover:text-charcoal transition-colors">
+          <a href="https://facebook.com/panchforon" target="_blank" rel="noopener noreferrer" className="text-charcoal/30 hover:text-charcoal transition-colors focus:outline-none focus:ring-2 focus:ring-charcoal rounded-full p-2">
             <Facebook size={18} strokeWidth={1.5} />
           </a>
         </div>
@@ -72,18 +74,26 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
 
       {/* Mobile Top Bar */}
       <nav className="md:hidden fixed top-0 left-0 right-0 h-16 bg-rice border-b border-charcoal/10 flex items-center justify-between px-6 z-50">
-        <button onClick={() => setExpanded(true)} className="text-charcoal">
+        <button
+          onClick={() => setExpanded(true)}
+          className="text-charcoal focus:outline-none focus:ring-2 focus:ring-charcoal rounded-full p-2"
+          aria-label="Open menu"
+        >
           <Menu size={24} strokeWidth={1.5} />
         </button>
-        
+
         <button onClick={() => handleNav('home')} className="h-10 w-20 overflow-hidden">
           <img src="/logo.svg" alt="Logo" className="w-full h-full object-cover" />
         </button>
 
-        <button onClick={openCart} className="relative text-charcoal">
+        <button
+          onClick={openCart}
+          className="relative text-charcoal focus:outline-none focus:ring-2 focus:ring-charcoal rounded-full p-2"
+          aria-label="Open cart"
+        >
           <ShoppingBag size={22} strokeWidth={1.5} />
           {count > 0 && (
-            <span className="absolute -top-1 -right-2 w-4 h-4 bg-terracotta-800 text-rice text-[10px] font-bold flex items-center justify-center rounded-full">
+            <span className="absolute -top-1 -right-2 w-5 h-5 bg-terracotta-800 text-rice text-[10px] font-bold flex items-center justify-center rounded-full">
               {count}
             </span>
           )}
@@ -91,19 +101,19 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
       </nav>
 
       {/* Navigation Overlay (Drawer) */}
-      <div 
+      <div
         className={`fixed inset-0 z-[70] transition-opacity duration-500 ${
           expanded ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
         }`}
       >
         {/* Backdrop */}
-        <div 
+        <div
           className="absolute inset-0 bg-charcoal/20 backdrop-blur-sm"
           onClick={() => setExpanded(false)}
         />
 
         {/* Drawer Content */}
-        <div 
+        <div
           className={`absolute left-0 top-0 h-full w-full max-w-[320px] bg-rice shadow-2xl transition-transform duration-500 ease-out flex flex-col ${
             expanded ? 'translate-x-0' : '-translate-x-full'
           }`}
@@ -118,9 +128,10 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
                 <span className="block font-sans text-[10px] tracking-[0.2em] uppercase text-charcoal/40">Daily Kitchen</span>
               </div>
             </div>
-            <button 
+            <button
               onClick={() => setExpanded(false)}
-              className="w-10 h-10 flex items-center justify-center text-charcoal/40 hover:text-charcoal hover:bg-charcoal/5 rounded-full transition-all"
+              className="w-10 h-10 flex items-center justify-center text-charcoal/40 hover:text-charcoal hover:bg-charcoal/5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-charcoal"
+              aria-label="Close menu"
             >
               <X size={20} strokeWidth={1.5} />
             </button>
@@ -150,17 +161,17 @@ export default function Sidebar({ currentPage, onNavigate }: SidebarProps) {
             <div className="space-y-2">
               <p className="font-sans text-[10px] tracking-widest uppercase text-charcoal/30">Connect</p>
               <div className="flex gap-4">
-                <a href="#" className="w-10 h-10 border border-charcoal/10 flex items-center justify-center rounded-xl text-charcoal/60 hover:bg-charcoal hover:text-rice transition-all">
+                <a href="https://instagram.com/panchforon" target="_blank" rel="noopener noreferrer" className="w-10 h-10 border border-charcoal/10 flex items-center justify-center rounded-xl text-charcoal/60 hover:bg-charcoal hover:text-rice transition-all focus:outline-none focus:ring-2 focus:ring-charcoal">
                   <Instagram size={18} strokeWidth={1.5} />
                 </a>
-                <a href="#" className="w-10 h-10 border border-charcoal/10 flex items-center justify-center rounded-xl text-charcoal/60 hover:bg-charcoal hover:text-rice transition-all">
+                <a href="https://facebook.com/panchforon" target="_blank" rel="noopener noreferrer" className="w-10 h-10 border border-charcoal/10 flex items-center justify-center rounded-xl text-charcoal/60 hover:bg-charcoal hover:text-rice transition-all focus:outline-none focus:ring-2 focus:ring-charcoal">
                   <Facebook size={18} strokeWidth={1.5} />
                 </a>
               </div>
             </div>
-            
+
             <p className="font-sans text-[10px] leading-relaxed text-charcoal/30 uppercase tracking-tighter">
-              © 2025 Panchforon.<br />Authentic Bengali Daily Meals.
+              © 2025 Panchforon.<br />Authentic Bengali Daily Meals.<br />FSSAI: 21325011002348
             </p>
           </div>
         </div>
