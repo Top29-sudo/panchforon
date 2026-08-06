@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useCart } from '../context/CartContext';
 import { menuItems, categories } from '../data/menuData';
 import { MenuItem } from '../types';
+import { Flame, Filter } from 'lucide-react';
 
 function DietDot({ tag }: { tag: string }) {
   return (
@@ -10,6 +11,20 @@ function DietDot({ tag }: { tag: string }) {
     }`}>
       <span className={`w-1.5 h-1.5 rounded-full ${tag === 'veg' ? 'bg-leaf-500' : 'bg-terracotta-600'}`} />
     </span>
+  );
+}
+
+function SpiceIndicator({ level }: { level: number }) {
+  if (level === 0) return null;
+  return (
+    <div className="flex items-center gap-1">
+      {[...Array(level)].map((_, i) => (
+        <Flame key={i} size={10} className="text-terracotta-600 fill-current" />
+      ))}
+      {[...Array(3 - level)].map((_, i) => (
+        <Flame key={i} size={10} className="text-charcoal/10" />
+      ))}
+    </div>
   );
 }
 
@@ -31,11 +46,21 @@ function MenuCard({ item, index }: { item: MenuItem; index: number }) {
             Chef Special
           </div>
         )}
+        {item.isBestSeller && (
+          <div className="absolute top-4 right-4 bg-mustard-500 text-charcoal text-[10px] tracking-[0.3em] uppercase px-2 py-1 font-bold">
+            Best Seller
+          </div>
+        )}
         {!item.available && (
           <div className="absolute inset-0 bg-rice/90 backdrop-blur-sm flex items-center justify-center z-20">
             <span className="font-sans text-xs tracking-[0.3em] uppercase text-charcoal border border-charcoal/10 px-6 py-3">
               Sold Out
             </span>
+          </div>
+        )}
+        {item.nutritionalInfo && (
+          <div className="absolute bottom-4 right-4 bg-charcoal/70 text-rice/70 group-hover:bg-charcoal group-hover:text-rice backdrop-blur-sm px-2 py-1 opacity-0 group-hover:opacity-100 transition-all text-[8px] text-center">
+            {item.nutritionalInfo.calories}kcal • {item.nutritionalInfo.protein}p • {item.nutritionalInfo.carbs}c • {item.nutritionalInfo.fat}f
           </div>
         )}
       </div>
@@ -45,6 +70,7 @@ function MenuCard({ item, index }: { item: MenuItem; index: number }) {
           <div className="flex items-center gap-2 mb-2">
             <DietDot tag={item.tag} />
             <span className="font-sans text-[10px] text-charcoal/40 tracking-[0.2em] uppercase">{item.tag}</span>
+            <SpiceIndicator level={item.spiceLevel} />
           </div>
           <h3 className="font-serif text-3xl text-charcoal leading-tight">{item.name}</h3>
           <p className="font-sans text-[10px] text-charcoal/40 tracking-[0.3em] uppercase mt-1">{item.bengaliName}</p>
@@ -71,10 +97,13 @@ function MenuCard({ item, index }: { item: MenuItem; index: number }) {
 
 export default function MenuPage() {
   const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [maxSpice, setMaxSpice] = useState<number>(3); // 1=mild, 2=medium, 3=hot
+  const [filterOpen, setFilterOpen] = useState(false);
 
-  const filtered = activeCategory === 'all'
+  const filtered = (activeCategory === 'all'
     ? menuItems
-    : menuItems.filter(i => i.category === activeCategory);
+    : menuItems.filter(i => i.category === activeCategory)
+  ).filter(i => i.spiceLevel <= maxSpice);
 
   return (
     <div className="min-h-screen bg-rice font-sans">
@@ -127,11 +156,49 @@ export default function MenuPage() {
                 </button>
               ))}
             </div>
+
+            {/* Spice Level Filter */}
+            <div className="md:mt-12 pt-6 md:pt-10 border-t border-charcoal/10">
+              <p className="font-sans text-[10px] tracking-[0.4em] uppercase text-charcoal/30 font-bold mb-4">Spice Level</p>
+              <div className="flex flex-col gap-3">
+                <button
+                  onClick={() => setMaxSpice(3)}
+                  className={`font-sans text-xs text-left ${maxSpice === 3 ? 'text-terracotta-800' : 'text-charcoal/40'}`}
+                >
+                  All Heat <span className="inline-flex gap-1">🔥🔥🔥</span>
+                </button>
+                <button
+                  onClick={() => setMaxSpice(2)}
+                  className={`font-sans text-xs text-left ${maxSpice === 2 ? 'text-terracotta-800' : 'text-charcoal/40'}`}
+                >
+                  Mild & Medium
+                </button>
+                <button
+                  onClick={() => setMaxSpice(1)}
+                  className={`font-sans text-xs text-left ${maxSpice === 1 ? 'text-terracotta-800' : 'text-charcoal/40'}`}
+                >
+                  Mild Only
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* Rhythmic Grid */}
         <div className="flex-1">
+          <div className="mb-8 flex justify-between items-center">
+            <p className="font-sans text-[10px] tracking-widest uppercase text-charcoal/30">
+              {filtered.length} {filtered.length === 1 ? 'item' : 'items'} found
+            </p>
+            <button
+              onClick={() => setFilterOpen(!filterOpen)}
+              className="md:hidden font-sans text-xs tracking-widest uppercase text-charcoal/50 border border-charcoal/10 px-4 py-2"
+            >
+              <Filter size={14} className="inline mr-1" />
+              Filters
+            </button>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-x-12 gap-y-24">
             {filtered.map((item, idx) => (
               <MenuCard key={item.id} item={item} index={idx} />
